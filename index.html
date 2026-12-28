@@ -1,108 +1,107 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+\<!DOCTYPE html>
 
-  <title>INNOVEST2K27 QR Scanner</title>
+\<html>
+\<head>
+&#x20; \<meta charset="UTF-8">
+&#x20; \<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+&#x20; \<title>INNOVEST2K27 QR Scanner\</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
+&#x20; \<script src="[https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js](https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js)">\</script>
 
-    body {
-      margin: 0;
-      padding: 25px 15px;
-      background: #f4f6fb;
-      color: #172554;
-      text-align: center;
-    }
+&#x20; \<style>
+&#x20;   \* {
+&#x20;     box-sizing: border-box;
+&#x20;     font-family: Arial, sans-serif;
+&#x20;   }
 
-    .container {
-      max-width: 550px;
-      margin: 30px auto;
-      padding: 25px;
-      background: white;
-      border-radius: 14px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    }
+&#x20;   body {
+&#x20;     margin: 0;
+&#x20;     padding: 25px 15px;
+&#x20;     background: #f4f6fb;
+&#x20;     color: #172554;
+&#x20;     text-align: center;
+&#x20;   }
 
-    h2 {
-      margin-bottom: 12px;
-    }
+&#x20;   .container {
+&#x20;     max-width: 550px;
+&#x20;     margin: 30px auto;
+&#x20;     padding: 25px;
+&#x20;     background: white;
+&#x20;     border-radius: 14px;
+&#x20;     box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+&#x20;   }
 
-    p {
-      color: #64748b;
-      font-size: 14px;
-      line-height: 1.5;
-    }
+&#x20;   h2 {
+&#x20;     margin-bottom: 12px;
+&#x20;   }
 
-    #qrReader {
-      width: 100%;
-      margin: 20px auto;
-    }
+&#x20;   p {
+&#x20;     color: #64748b;
+&#x20;     font-size: 14px;
+&#x20;     line-height: 1.5;
+&#x20;   }
 
-    button {
-      padding: 12px 22px;
-      margin: 8px;
-      border: none;
-      border-radius: 7px;
-      background: #2563eb;
-      color: white;
-      font-size: 14px;
-      cursor: pointer;
-    }
+&#x20;   \#qrReader {
+&#x20;     width: 100%;
+&#x20;     margin: 20px auto;
+&#x20;   }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+&#x20;   button {
+&#x20;     padding: 12px 22px;
+&#x20;     margin: 8px;
+&#x20;     border: none;
+&#x20;     border-radius: 7px;
+&#x20;     background: #2563eb;
+&#x20;     color: white;
+&#x20;     font-size: 14px;
+&#x20;     cursor: pointer;
+&#x20;   }
 
-    #stopButton {
-      background: #dc2626;
-    }
+&#x20;   button\:disabled {
+&#x20;     opacity: 0.5;
+&#x20;     cursor: not-allowed;
+&#x20;   }
 
-    #message {
-      margin-top: 18px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-  </style>
-</head>
+&#x20;   \#stopButton {
+&#x20;     background: #dc2626;
+&#x20;   }
 
-<body>
+&#x20;   \#message {
+&#x20;     margin-top: 18px;
+&#x20;     font-size: 14px;
+&#x20;     font-weight: bold;
+&#x20;   }
+&#x20; \</style>
 
-  <div class="container">
+\</head>
 
-    <h2>INNOVEST2K27</h2>
+\<body>
 
-    <p>Participant QR Code Scanner</p>
+&#x20; \<div class="container">
 
-    <div id="qrReader"></div>
+```
+<h2>INNOVEST2K27</h2>
 
-    <button id="startButton" onclick="startScanner()">
-      Start Camera
-    </button>
+<p>Participant QR Code Scanner</p>
 
-    <button id="stopButton" onclick="stopScanner()" disabled>
-      Stop Camera
-    </button>
+<div id="qrReader"></div>
 
-    <p id="message">
-      Click Start Camera to begin scanning.
-    </p>
+<button id="startButton" onclick="startScanner()">
+  Start Camera
+</button>
 
-  </div>
+<button id="stopButton" onclick="stopScanner()" disabled>
+  Stop Camera
+</button>
 
-  <script>
+<p id="message">
+  Click Start Camera to begin scanning.
+</p>
+```
 
-    let scanner = null;
-    let cameraRunning = false;
-    let scanProcessing = false;
+&#x20; \</div>
 
-    const message = document.getElementById('message');
-    const startButton = document.getElementById('start
+&#x20; \<script>      let scanner = null;     let cameraRunning = false;     let scanProcessing = false;      const message = document.getElementById('message');     const startButton = document.getElementById('startButton');     const stopButton = document.getElementById('stopButton');      async function startScanner() {        if (cameraRunning || scanProcessing) return;        if (typeof Html5Qrcode === 'undefined') {         message.textContent = 'Scanner library failed to load. Refresh the page.';         return;       }        try {          message.textContent = 'Starting camera...';         startButton.disabled = true;          scanner = new Html5Qrcode('qrReader');          await scanner.start(           { facingMode: 'environment' },           {             fps: 10,             qrbox: { width: 250, height: 250 }           },           onQrScanned,           function() {}         );          cameraRunning = true;          message.textContent = 'Camera is active. Scan the participant QR code.';          stopButton.disabled = false;        } catch (error) {          console.error(error);          message.textContent =           'Camera error: ' + (error.message || String(error));          scanner = null;        } finally {          startButton.disabled = false;        }     }       async function stopScanner() {        if (!scanner) return;        const currentScanner = scanner;        scanner = null;       cameraRunning = false;        try {         await currentScanner.stop();       } catch (error) {         console.error('Camera stop error:', error);       }        try {         await currentScanner.clear();       } catch (error) {         console.error('Scanner clear error:', error);       }        stopButton.disabled = true;       startButton.disabled = false;        message.textContent = 'Camera stopped.';      }       async function onQrScanned(decodedText) {        if (scanProcessing) return;        scanProcessing = true;        message.textContent = 'QR code scanned. Stopping camera...';        await stopScanner();        if (!window\.opener || window\.opener.closed) {          message.textContent =           'Dashboard connection not found. Please open the scanner from your Volunteer Dashboard.';          scanProcessing = false;         return;       }        message.textContent = 'Sending QR code to Volunteer Dashboard...';        window\.opener.postMessage(         {           type: 'QR_SCANNED',           qrContents: decodedText         },         '\*'       );        message.textContent =         'QR code sent successfully. Return to your Volunteer Dashboard.';      }    \</script>
+
+\</body> \</html>
