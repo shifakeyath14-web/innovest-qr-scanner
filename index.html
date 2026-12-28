@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INNOVEST2K27 QR Scanner Test</title>
+</head>
+<body>
+  <h2>INNOVEST2K27 Camera Test</h2>
+  <p>Click the button below to test your camera.</p>
+
+  <button onclick="startCamera()">Start Camera</button>
+  <br><br>
+
+  <video id="camera" autoplay playsinline
+    style="width:100%;max-width:500px;"></video>
+
+  <p id="message"></p>
+
+  <script>
+    async function startCamera() {
+      const message = document.getElementById('message');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' }
+        });
+
+        document.getElementById('camera').srcObject = stream;
+        message.textContent = 'Camera started successfully!';
+
+      } catch (error) {
+        message.textContent = 'Camera error: ' + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
