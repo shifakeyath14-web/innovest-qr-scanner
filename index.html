@@ -1,230 +1,114 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>INNOVEST2K27 QR Scanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Scanner</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
     * {
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
       margin: 0;
-      padding: 25px 15px;
-      background: #f4f6fb;
-      color: #172554;
-      text-align: center;
+      padding: 0;
+      box-sizing: border-box;
     }
 
-    .container {
-      max-width: 550px;
-      margin: 30px auto;
-      padding: 25px;
-      background: white;
-      border-radius: 14px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    }
-
-    h2 {
-      margin-bottom: 10px;
-    }
-
-    p {
-      color: #64748b;
-      font-size: 14px;
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
     }
 
     #qrReader {
-      width: 100%;
-      margin: 20px auto;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
     }
 
-    #message {
-      margin-top: 18px;
-      font-size: 14px;
-      font-weight: bold;
+    #qrReader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
     }
 
+    #qrReader canvas,
+    #qrReader img {
+      display: none !important;
+    }
   </style>
 </head>
 
 <body>
 
-  <div class="container">
-
-    <h2>INNOVEST2K27</h2>
-
-    <p>Participant QR Code Scanner</p>
-
-    <div id="qrReader"></div>
-
-    <p id="message">
-      Initializing camera...
-    </p>
-
-  </div>
+  <div id="qrReader"></div>
 
   <script>
-
     let scanner = null;
-    let cameraRunning = false;
     let scanProcessing = false;
-
-    const message = document.getElementById('message');
-
-
-    // START CAMERA AUTOMATICALLY
 
     async function startScanner() {
 
-      if (cameraRunning || scanProcessing) return;
-
-      if (typeof Html5Qrcode === 'undefined') {
-
-        message.textContent =
-          'Scanner library failed to load. Please refresh the page.';
-
-        return;
-      }
-
       try {
 
-        message.textContent = 'Starting camera...';
-
-        scanner = new Html5Qrcode('qrReader');
+        scanner = new Html5Qrcode("qrReader");
 
         await scanner.start(
-
-          { facingMode: 'environment' },
-
+          { facingMode: "environment" },
           {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
+            fps: 10
           },
 
-          onQrScanned,
+          async function(decodedText) {
 
-          function() {}
+            if (scanProcessing) return;
+
+            scanProcessing = true;
+
+            try {
+
+              await scanner.stop();
+
+              await scanner.clear();
+
+              if (window.opener && !window.opener.closed) {
+
+                window.opener.postMessage(
+                  {
+                    type: "QR_SCANNED",
+                    qrContents: decodedText
+                  },
+                  "*"
+                );
+
+                window.close();
+
+              }
+
+            } catch (error) {
+              console.error(error);
+            }
+
+          },
+
+          function() {
+            // Ignore unsuccessful scan frames.
+          }
 
         );
 
-        cameraRunning = true;
-
-        message.textContent =
-          'Camera is active. Scan the participant QR code.';
-
       } catch (error) {
 
-        console.error('Camera error:', error);
-
-        message.textContent =
-          'Camera error: ' + (error.message || String(error));
-
-        scanner = null;
-
-        cameraRunning = false;
+        console.error("Camera error:", error);
 
       }
 
     }
 
-
-    // STOP CAMERA AUTOMATICALLY
-
-    async function stopScanner() {
-
-      if (!scanner) return;
-
-      const currentScanner = scanner;
-
-      scanner = null;
-      cameraRunning = false;
-
-      try {
-
-        await currentScanner.stop();
-
-      } catch (error) {
-
-        console.error('Camera stop error:', error);
-
-      }
-
-      try {
-
-        await currentScanner.clear();
-
-      } catch (error) {
-
-        console.error('Scanner clear error:', error);
-
-      }
-
-    }
-
-
-    // PROCESS SCANNED QR CODE
-
-    async function onQrScanned(decodedText) {
-
-      if (scanProcessing) return;
-
-      scanProcessing = true;
-
-      message.textContent =
-        'QR code scanned. Processing...';
-
-      await stopScanner();
-
-      if (!window.opener || window.opener.closed) {
-
-        message.textContent =
-          'Dashboard connection not found. Please open the scanner from your Volunteer Dashboard.';
-
-        scanProcessing = false;
-
-        return;
-      }
-
-      message.textContent =
-        'Sending QR code to Volunteer Dashboard...';
-
-      window.opener.postMessage(
-
-        {
-          type: 'QR_SCANNED',
-          qrContents: decodedText
-        },
-
-        '*'
-
-      );
-
-      message.textContent =
-        'Successfully scanned!';
-
-      // Close scanner window automatically
-      setTimeout(function() {
-
-        window.close();
-
-      }, 700);
-
-    }
-
-
-    // AUTOMATIC CAMERA START WHEN PAGE OPENS
-
-    window.addEventListener('load', function() {
-
+    window.addEventListener("load", function() {
       startScanner();
-
     });
 
   </script>
