@@ -3,36 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>INNOVEST2K27 QR Scanner Test</title>
+
+  <title>INNOVEST2K27 QR Scanner</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      background: #f4f6fb;
+      color: #172554;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 550px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #qrReader {
+      width: 100%;
+      margin: 20px auto;
+    }
+
+    button {
+      padding: 12px 22px;
+      margin: 8px;
+      border: none;
+      border-radius: 7px;
+      background: #2563eb;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #stopButton {
+      background: #dc2626;
+    }
+
+    #message {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
 </head>
+
 <body>
-  <h2>INNOVEST2K27 Camera Test</h2>
-  <p>Click the button below to test your camera.</p>
 
-  <button onclick="startCamera()">Start Camera</button>
-  <br><br>
+  <div class="container">
 
-  <video id="camera" autoplay playsinline
-    style="width:100%;max-width:500px;"></video>
+    <h2>INNOVEST2K27</h2>
 
-  <p id="message"></p>
+    <p>Participant QR Code Scanner</p>
+
+    <div id="qrReader"></div>
+
+    <button id="startButton" onclick="startScanner()">
+      Start Camera
+    </button>
+
+    <button id="stopButton" onclick="stopScanner()" disabled>
+      Stop Camera
+    </button>
+
+    <p id="message">
+      Click Start Camera to begin scanning.
+    </p>
+
+  </div>
 
   <script>
-    async function startCamera() {
-      const message = document.getElementById('message');
 
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' }
-        });
+    let scanner = null;
+    let cameraRunning = false;
+    let scanProcessing = false;
 
-        document.getElementById('camera').srcObject = stream;
-        message.textContent = 'Camera started successfully!';
-
-      } catch (error) {
-        message.textContent = 'Camera error: ' + error.message;
-      }
-    }
-  </script>
-</body>
-</html>
+    const message = document.getElementById('message');
+    const startButton = document.getElementById('start
