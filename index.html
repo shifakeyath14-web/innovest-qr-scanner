@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>INNOVEST2K27 QR Scanner</title>
+  <title>INNOVEST2K27 Scanner</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
@@ -19,19 +19,17 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
-      font-family: Arial, sans-serif;
+      overflow: hidden;
     }
 
     .scanner-container {
-      width: 100%;
-      max-width: 430px;
+      width: min(85vw, 360px);
       aspect-ratio: 1 / 1;
-      background: #f5f5f5;
+      position: relative;
       border-radius: 18px;
       overflow: hidden;
-      border: 2px solid #e5e7eb;
-      position: relative;
+      background: #eeeeee;
+      border: 1px solid #dddddd;
     }
 
     #qrReader {
@@ -45,15 +43,53 @@
       object-fit: cover !important;
     }
 
-    #qrReader__dashboard,
-    #qrReader__header_message,
-    #qrReader__status_span,
-    #qrReader__camera_selection {
+    #qrReader img,
+    #qrReader canvas {
       display: none !important;
     }
 
-    #qrReader canvas {
-      display: none !important;
+    .scan-frame {
+      position: absolute;
+      inset: 12%;
+      pointer-events: none;
+      z-index: 5;
+      border: 0;
+    }
+
+    .corner {
+      position: absolute;
+      width: 35px;
+      height: 35px;
+      border-color: #ffffff;
+      border-style: solid;
+    }
+
+    .top-left {
+      top: 0;
+      left: 0;
+      border-width: 4px 0 0 4px;
+      border-radius: 8px 0 0 0;
+    }
+
+    .top-right {
+      top: 0;
+      right: 0;
+      border-width: 4px 4px 0 0;
+      border-radius: 0 8px 0 0;
+    }
+
+    .bottom-left {
+      bottom: 0;
+      left: 0;
+      border-width: 0 0 4px 4px;
+      border-radius: 0 0 0 8px;
+    }
+
+    .bottom-right {
+      bottom: 0;
+      right: 0;
+      border-width: 0 4px 4px 0;
+      border-radius: 0 0 8px 0;
     }
   </style>
 </head>
@@ -61,61 +97,76 @@
 <body>
 
   <div class="scanner-container">
+
     <div id="qrReader"></div>
+
+    <div class="scan-frame">
+      <span class="corner top-left"></span>
+      <span class="corner top-right"></span>
+      <span class="corner bottom-left"></span>
+      <span class="corner bottom-right"></span>
+    </div>
+
   </div>
 
   <script>
+
     let scanner = null;
     let scanProcessing = false;
 
     async function startScanner() {
+
       try {
+
         scanner = new Html5Qrcode("qrReader");
 
         await scanner.start(
           { facingMode: "environment" },
           {
             fps: 10,
-            qrbox: function(width, height) {
-              const size = Math.floor(Math.min(width, height) * 0.75);
-              return { width: size, height: size };
-            }
+            qrbox: { width: 230, height: 230 }
           },
 
           async function(decodedText) {
+
             if (scanProcessing) return;
 
             scanProcessing = true;
 
             try {
+
               await scanner.stop();
               await scanner.clear();
 
               if (window.opener && !window.opener.closed) {
-                window.opener.postMessage(
-                  {
-                    type: "QR_SCANNED",
-                    qrContents: decodedText
-                  },
-                  "*"
-                );
+
+                window.opener.postMessage({
+                  type: "QR_SCANNED",
+                  qrContents: decodedText
+                }, "*");
 
                 window.close();
+
               }
+
             } catch (error) {
               console.error(error);
             }
+
           },
 
           function() {}
+
         );
 
       } catch (error) {
         console.error("Camera error:", error);
       }
+
     }
 
     window.addEventListener("load", startScanner);
+
   </script>
 
 </body>
