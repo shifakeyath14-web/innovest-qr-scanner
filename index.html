@@ -31,29 +31,18 @@
       box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     }
 
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #64748b;
+      font-size: 14px;
+    }
+
     #qrReader {
       width: 100%;
       margin: 20px auto;
-    }
-
-    button {
-      padding: 12px 22px;
-      margin: 8px;
-      border: none;
-      border-radius: 7px;
-      background: #2563eb;
-      color: white;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    #stopButton {
-      background: #dc2626;
     }
 
     #message {
@@ -61,6 +50,7 @@
       font-size: 14px;
       font-weight: bold;
     }
+
   </style>
 </head>
 
@@ -74,16 +64,8 @@
 
     <div id="qrReader"></div>
 
-    <button id="startButton" onclick="startScanner()">
-      Start Camera
-    </button>
-
-    <button id="stopButton" onclick="stopScanner()" disabled>
-      Stop Camera
-    </button>
-
     <p id="message">
-      Click Start Camera to begin scanning.
+      Initializing camera...
     </p>
 
   </div>
@@ -95,58 +77,65 @@
     let scanProcessing = false;
 
     const message = document.getElementById('message');
-    const startButton = document.getElementById('startButton');
-    const stopButton = document.getElementById('stopButton');
 
+
+    // START CAMERA AUTOMATICALLY
 
     async function startScanner() {
 
       if (cameraRunning || scanProcessing) return;
 
       if (typeof Html5Qrcode === 'undefined') {
-        message.textContent = 'Scanner library failed to load. Refresh the page.';
+
+        message.textContent =
+          'Scanner library failed to load. Please refresh the page.';
+
         return;
       }
 
       try {
 
         message.textContent = 'Starting camera...';
-        startButton.disabled = true;
 
         scanner = new Html5Qrcode('qrReader');
 
         await scanner.start(
+
           { facingMode: 'environment' },
+
           {
             fps: 10,
             qrbox: { width: 250, height: 250 }
           },
+
           onQrScanned,
+
           function() {}
+
         );
 
         cameraRunning = true;
 
-        message.textContent = 'Camera is active. Scan the participant QR code.';
-
-        stopButton.disabled = false;
+        message.textContent =
+          'Camera is active. Scan the participant QR code.';
 
       } catch (error) {
 
-        console.error(error);
+        console.error('Camera error:', error);
 
         message.textContent =
           'Camera error: ' + (error.message || String(error));
 
         scanner = null;
 
-      } finally {
-
-        startButton.disabled = false;
+        cameraRunning = false;
 
       }
+
     }
 
+
+    // STOP CAMERA AUTOMATICALLY
 
     async function stopScanner() {
 
@@ -158,24 +147,29 @@
       cameraRunning = false;
 
       try {
+
         await currentScanner.stop();
+
       } catch (error) {
+
         console.error('Camera stop error:', error);
+
       }
 
       try {
+
         await currentScanner.clear();
+
       } catch (error) {
+
         console.error('Scanner clear error:', error);
+
       }
-
-      stopButton.disabled = true;
-      startButton.disabled = false;
-
-      message.textContent = 'Camera stopped.';
 
     }
 
+
+    // PROCESS SCANNED QR CODE
 
     async function onQrScanned(decodedText) {
 
@@ -183,7 +177,8 @@
 
       scanProcessing = true;
 
-      message.textContent = 'QR code scanned. Stopping camera...';
+      message.textContent =
+        'QR code scanned. Processing...';
 
       await stopScanner();
 
@@ -193,23 +188,44 @@
           'Dashboard connection not found. Please open the scanner from your Volunteer Dashboard.';
 
         scanProcessing = false;
+
         return;
       }
 
-      message.textContent = 'Sending QR code to Volunteer Dashboard...';
+      message.textContent =
+        'Sending QR code to Volunteer Dashboard...';
 
       window.opener.postMessage(
+
         {
           type: 'QR_SCANNED',
           qrContents: decodedText
         },
+
         '*'
+
       );
 
       message.textContent =
-        'QR code sent successfully. Return to your Volunteer Dashboard.';
+        'Successfully scanned!';
+
+      // Close scanner window automatically
+      setTimeout(function() {
+
+        window.close();
+
+      }, 700);
 
     }
+
+
+    // AUTOMATIC CAMERA START WHEN PAGE OPENS
+
+    window.addEventListener('load', function() {
+
+      startScanner();
+
+    });
 
   </script>
 
